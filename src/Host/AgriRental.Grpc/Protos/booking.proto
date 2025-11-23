@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+option csharp_namespace = "AgriRental.Grpc";
+
+package agrirental;
+
+service BookingGrpcService {
+  rpc GetBooking (GetBookingRequest) returns (BookingResponse);
+  rpc GetBookingsByFarmer (GetBookingsByUserRequest) returns (BookingsResponse);
+  rpc GetBookingsByOwner (GetBookingsByUserRequest) returns (BookingsResponse);
+  rpc CheckAvailability (CheckAvailabilityRequest) returns (AvailabilityResponse);
+}
+
+message GetBookingRequest {
+  string id = 1;
+}
+
+message GetBookingsByUserRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message CheckAvailabilityRequest {
+  string machine_id = 1;
+  string start_date = 2;
+  string end_date = 3;
+}
+
+message AvailabilityResponse {
+  bool is_available = 1;
+}
+
+message BookingResponse {
+  string id = 1;
+  string farmer_id = 2;
+  string farmer_name = 3;
+  string machine_id = 4;
+  string machine_name = 5;
+  int32 machine_type = 6;
+  string worker_id = 7;
+  string worker_name = 8;
+  string booking_date = 9;
+  string start_date = 10;
+  string end_date = 11;
+  string service_location = 12;
+  double total_amount = 13;
+  int32 status = 14;
+  int32 payment_method = 15;
+  bool includes_worker = 16;
+}
+
+message BookingsResponse {
+  repeated BookingResponse bookings = 1;
+  int32 total_count = 2;
+}

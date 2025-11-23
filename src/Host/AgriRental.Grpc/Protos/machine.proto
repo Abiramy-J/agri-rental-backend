@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+option csharp_namespace = "AgriRental.Grpc";
+
+package agrirental;
+
+service MachineService {
+  rpc GetMachine (GetMachineRequest) returns (MachineResponse);
+  rpc GetMachines (GetMachinesRequest) returns (MachinesResponse);
+  rpc GetAvailableMachines (GetAvailableMachinesRequest) returns (MachinesResponse);
+  rpc SearchMachines (SearchMachinesRequest) returns (MachinesResponse);
+}
+
+message GetMachineRequest {
+  string id = 1;
+}
+
+message GetMachinesRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message GetAvailableMachinesRequest {
+  string start_date = 1;
+  string end_date = 2;
+  string district = 3;
+  int32 machine_type = 4;
+}
+
+message SearchMachinesRequest {
+  string search_term = 1;
+  string district = 2;
+  int32 machine_type = 3;
+  double min_price = 4;
+  double max_price = 5;
+}
+
+message MachineResponse {
+  string id = 1;
+  string owner_id = 2;
+  string owner_name = 3;
+  string name = 4;
+  string description = 5;
+  int32 machine_type = 6;
+  int32 status = 7;
+  double hourly_rate = 8;
+  double daily_rate = 9;
+  double per_acre_rate = 10;
+  string location = 11;
+  string district = 12;
+  string city = 13;
+  string primary_image_url = 14;
+  double average_rating = 15;
+  int32 total_reviews = 16;
+  bool has_operator = 17;
+  double operator_charge_per_hour = 18;
+}
+
+message MachinesResponse {
+  repeated MachineResponse machines = 1;
+  int32 total_count = 2;
+}

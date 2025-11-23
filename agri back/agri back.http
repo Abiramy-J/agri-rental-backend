@@ -1,0 +1,6 @@
+@agri_back_HostAddress = http://localhost:5249
+
+GET {{agri_back_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
