@@ -13,7 +13,7 @@ public interface IMachineService
     Task<IEnumerable<MachineDto>> GetByOwnerAsync(UserId ownerId, CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> SearchAsync(MachineSearchRequest request, CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> GetAvailableAsync(DateTime startDate, DateTime endDate, string? district = null, MachineType? type = null, CancellationToken cancellationToken = default);
-    Task<MachineDto> CreateAsync(MachineCreateDto dto, CancellationToken cancellationToken = default);
+    Task<MachineDto> CreateAsync(MachineCreateDto dto, UserId ownerId, CancellationToken cancellationToken = default);
     Task<MachineDto> UpdateAsync(MachineId id, MachineUpdateDto dto, CancellationToken cancellationToken = default);
     Task DeleteAsync(MachineId id, CancellationToken cancellationToken = default);
     Task<MachineDto> VerifyAsync(MachineId id, VerificationStatus status, CancellationToken cancellationToken = default);

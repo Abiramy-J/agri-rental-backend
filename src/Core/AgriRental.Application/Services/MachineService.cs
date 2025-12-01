@@ -79,7 +79,9 @@ public class MachineService : IMachineService
     public async Task<IEnumerable<MachineDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var machines = await _machineRepository.GetAllAsync(cancellationToken);
-        return machines.Adapt<IEnumerable<MachineDto>>();
+        // Only return approved machines for farmers to see
+        var approvedMachines = machines.Where(m => m.VerificationStatus == VerificationStatus.Verified);
+        return approvedMachines.Adapt<IEnumerable<MachineDto>>();
     }
 
     public async Task<IEnumerable<MachineDto>> GetByOwnerAsync(UserId ownerId, CancellationToken cancellationToken = default)
@@ -98,20 +100,25 @@ public class MachineService : IMachineService
             request.MaxPrice,
             cancellationToken);
 
-        return machines.Adapt<IEnumerable<MachineDto>>();
+        // Only return approved machines for farmers to see
+        var approvedMachines = machines.Where(m => m.VerificationStatus == VerificationStatus.Verified);
+        return approvedMachines.Adapt<IEnumerable<MachineDto>>();
     }
 
     public async Task<IEnumerable<MachineDto>> GetAvailableAsync(DateTime startDate, DateTime endDate, string? district = null, MachineType? type = null, CancellationToken cancellationToken = default)
     {
         var machines = await _machineRepository.GetAvailableAsync(startDate, endDate, district, type, cancellationToken);
-        return machines.Adapt<IEnumerable<MachineDto>>();
+        // Only return approved machines for farmers to see
+        var approvedMachines = machines.Where(m => m.VerificationStatus == VerificationStatus.Verified);
+        return approvedMachines.Adapt<IEnumerable<MachineDto>>();
     }
 
-    public async Task<MachineDto> CreateAsync(MachineCreateDto dto, CancellationToken cancellationToken = default)
+    public async Task<MachineDto> CreateAsync(MachineCreateDto dto, UserId ownerId, CancellationToken cancellationToken = default)
     {
         var machine = new Machine
         {
             Id = MachineId.New(),
+            OwnerId = ownerId,
             Name = dto.Name,
             Description = dto.Description,
             MachineType = dto.MachineType,
@@ -165,6 +172,7 @@ public class MachineService : IMachineService
     }
 
     public async Task<MachineDto> UpdateAsync(MachineId id, MachineUpdateDto dto, CancellationToken cancellationToken = default)
+
     {
         var machine = await _machineRepository.GetByIdAsync(id, cancellationToken)
             ?? throw new InvalidOperationException("Machine not found");
@@ -177,7 +185,15 @@ public class MachineService : IMachineService
         if (dto.Location != null) machine.Location = dto.Location;
         if (dto.District != null) machine.District = dto.District;
         if (dto.City != null) machine.City = dto.City;
+        if (dto.Latitude.HasValue) machine.Latitude = dto.Latitude.Value;
+        if (dto.Longitude.HasValue) machine.Longitude = dto.Longitude.Value;
+        if (dto.Brand != null) machine.Brand = dto.Brand;
+        if (dto.Model != null) machine.Model = dto.Model;
+        if (dto.YearOfManufacture.HasValue) machine.YearOfManufacture = dto.YearOfManufacture.Value;
+        if (dto.Condition != null) machine.Condition = dto.Condition;
         if (dto.Status.HasValue) machine.Status = dto.Status.Value;
+        if (dto.HasOperator.HasValue) machine.HasOperator = dto.HasOperator.Value;
+        if (dto.OperatorChargePerHour.HasValue) machine.OperatorChargePerHour = dto.OperatorChargePerHour.Value;
 
         machine.UpdatedAt = DateTime.UtcNow;
 

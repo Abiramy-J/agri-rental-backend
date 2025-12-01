@@ -4,6 +4,8 @@ using AgriRental.Application.Models.Request;
 using AgriRental.Domain.Enums;
 using AgriRental.Domain.ValueObjects.Ids;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
+using System.Text.Json;
 
 namespace AgriRental.API.Controllers.Machine;
 
@@ -79,7 +81,25 @@ public class MachineController : ControllerBase
     {
         try
         {
-            var machine = await _machineService.CreateAsync(dto, cancellationToken);
+            // Extract userId from Authorization header
+            var authHeader = Request.Headers.Authorization.ToString();
+            if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer "))
+            {
+                return Unauthorized("Authorization token is required");
+            }
+
+            var token = authHeader.Substring("Bearer ".Length);
+            var tokenJson = Encoding.UTF8.GetString(Convert.FromBase64String(token));
+            var tokenData = JsonSerializer.Deserialize<JsonElement>(tokenJson);
+
+            var userIdValue = tokenData.GetProperty("userId").GetProperty("value").GetString();
+            if (string.IsNullOrEmpty(userIdValue) || !Guid.TryParse(userIdValue, out var userIdGuid))
+            {
+                return Unauthorized("Invalid user ID in token");
+            }
+
+            var ownerId = new UserId(userIdGuid);
+            var machine = await _machineService.CreateAsync(dto, ownerId, cancellationToken);
             return CreatedAtAction(nameof(GetById), new { id = machine.Id.Value }, machine);
         }
         catch (InvalidOperationException ex)
