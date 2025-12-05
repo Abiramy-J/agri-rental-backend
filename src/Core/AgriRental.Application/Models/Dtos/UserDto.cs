@@ -48,3 +48,13 @@ public record UserUpdateDto(
     string? City = null,
     string? GramaNiladhariDivision = null
 );
+
+public record LoginRequestDto(
+    string Email,
+    string Password
+);
+
+public record LoginResponseDto(
+    UserDto User,
+    string Token
+);

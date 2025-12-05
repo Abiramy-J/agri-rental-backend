@@ -52,9 +52,18 @@ public record MachineDetailDto(
     string? PrimaryImageUrl,
     double AverageRating,
     int TotalReviews,
-    IEnumerable<string> Images,
+    IEnumerable<MachineImageDto> Images,
+    IEnumerable<MachineAvailabilityDto> Availabilities,
     IEnumerable<MachineQuestionAnswerDto> QuestionAnswers,
     DateTime CreatedAt
+);
+
+public record MachineImageDto(
+    Guid Id,
+    MachineId MachineId,
+    string ImageUrl,
+    bool IsPrimary,
+    int DisplayOrder
 );
 
 public record MachineCreateDto(

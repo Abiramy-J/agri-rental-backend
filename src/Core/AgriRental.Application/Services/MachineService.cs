@@ -43,6 +43,20 @@ public class MachineService : IMachineService
         if (machine == null) return null;
 
         var owner = await _userRepository.GetByIdAsync(machine.OwnerId, cancellationToken);
+
+        var images = machine.Images
+            .OrderBy(i => i.DisplayOrder)
+            .Select(i => new MachineImageDto(i.Id, i.MachineId, i.ImageUrl, i.IsPrimary, i.DisplayOrder))
+            .ToList();
+
+        var availabilities = machine.Availabilities
+            .Select(a => new MachineAvailabilityDto(a.Date, a.StartTime, a.EndTime, a.IsAvailable, a.Notes))
+            .ToList();
+
+        var questionAnswers = machine.QuestionAnswers
+            .Select(qa => new MachineQuestionAnswerDto(qa.QuestionId, qa.Question?.QuestionText ?? "", qa.Answer))
+            .ToList();
+
         return new MachineDetailDto(
             machine.Id,
             machine.OwnerId,
@@ -70,8 +84,9 @@ public class MachineService : IMachineService
             machine.PrimaryImageUrl,
             machine.AverageRating,
             machine.TotalReviews,
-            machine.Images.Select(i => i.ImageUrl),
-            machine.QuestionAnswers.Select(qa => new MachineQuestionAnswerDto(qa.QuestionId, qa.Question?.QuestionText ?? "", qa.Answer)),
+            images,
+            availabilities,
+            questionAnswers,
             machine.CreatedAt
         );
     }
@@ -82,6 +97,13 @@ public class MachineService : IMachineService
         // Only return approved machines for farmers to see
         var approvedMachines = machines.Where(m => m.VerificationStatus == VerificationStatus.Verified);
         return approvedMachines.Adapt<IEnumerable<MachineDto>>();
+    }
+
+    public async Task<IEnumerable<MachineDto>> GetAllForAdminAsync(CancellationToken cancellationToken = default)
+    {
+        var machines = await _machineRepository.GetAllForAdminAsync(cancellationToken);
+        // Return ALL machines regardless of verification status for admin
+        return machines.Adapt<IEnumerable<MachineDto>>();
     }
 
     public async Task<IEnumerable<MachineDto>> GetByOwnerAsync(UserId ownerId, CancellationToken cancellationToken = default)

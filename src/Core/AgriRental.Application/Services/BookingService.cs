@@ -88,21 +88,11 @@ public class BookingService : IBookingService
             dto.EstimatedHours,
             dto.LandAreaInAcres), cancellationToken);
 
-        var machineCharge = priceCalc;
-        decimal workerCharge = 0;
-
-        if (dto.WorkerId.HasValue)
-        {
-            var worker = await _workerRepository.GetByIdAsync(dto.WorkerId.Value, cancellationToken);
-            if (worker != null && dto.EstimatedHours.HasValue)
-            {
-                workerCharge = worker.HourlyRate * dto.EstimatedHours.Value;
-            }
-        }
-
-        var subTotal = machineCharge + workerCharge;
-        var commissionAmount = subTotal * (CommissionPercentage / 100);
-        var totalAmount = subTotal + commissionAmount;
+        var machineCharge = priceCalc.MachineCharge;
+        var workerCharge = priceCalc.WorkerCharge;
+        var subTotal = priceCalc.SubTotal;
+        var commissionAmount = priceCalc.CommissionAmount;
+        var totalAmount = priceCalc.TotalAmount;
 
         var booking = new Booking
         {
@@ -169,14 +159,24 @@ public class BookingService : IBookingService
 
     public async Task<BookingDto> RejectAsync(BookingId id, string reason, CancellationToken cancellationToken = default)
     {
-        var booking = await _bookingRepository.GetByIdAsync(id, cancellationToken)
+        var booking = await _bookingRepository.GetByIdWithDetailsAsync(id, cancellationToken)
             ?? throw new InvalidOperationException("Booking not found");
+
+        if (booking.Status != BookingStatus.Pending)
+            throw new InvalidOperationException("Only pending bookings can be rejected");
 
         booking.Status = BookingStatus.Rejected;
         booking.CancellationReason = reason;
         booking.UpdatedAt = DateTime.UtcNow;
 
         await _bookingRepository.UpdateAsync(booking, cancellationToken);
+
+        await _mediator.Publish(new BookingRejectedEvent(
+            booking.Id,
+            booking.FarmerId,
+            booking.Machine.OwnerId,
+            reason), cancellationToken);
+
         return booking.Adapt<BookingDto>();
     }
 
@@ -243,7 +243,7 @@ public class BookingService : IBookingService
         return booking.Adapt<BookingDto>();
     }
 
-    public async Task<decimal> CalculatePriceAsync(BookingPriceCalculationDto dto, CancellationToken cancellationToken = default)
+    public async Task<BookingPriceResultDto> CalculatePriceAsync(BookingPriceCalculationDto dto, CancellationToken cancellationToken = default)
     {
         var machine = await _machineRepository.GetByIdAsync(dto.MachineId, cancellationToken)
             ?? throw new InvalidOperationException("Machine not found");
@@ -264,7 +264,31 @@ public class BookingService : IBookingService
             machineCharge = machine.DailyRate.HasValue ? machine.DailyRate.Value * days : machine.HourlyRate * 8 * days;
         }
 
-        return machineCharge;
+        decimal workerCharge = 0;
+        if (dto.WorkerId.HasValue)
+        {
+            var worker = await _workerRepository.GetByIdAsync(dto.WorkerId.Value, cancellationToken);
+            if (worker != null && dto.EstimatedHours.HasValue)
+            {
+                workerCharge = worker.HourlyRate * dto.EstimatedHours.Value;
+            }
+        }
+
+        decimal transportCharge = 0; // Can be added later based on distance calculation
+
+        decimal subTotal = machineCharge + workerCharge + transportCharge;
+        decimal commissionAmount = subTotal * (CommissionPercentage / 100);
+        decimal totalAmount = subTotal + commissionAmount;
+
+        return new BookingPriceResultDto(
+            machineCharge,
+            workerCharge,
+            transportCharge,
+            subTotal,
+            commissionAmount,
+            CommissionPercentage,
+            totalAmount
+        );
     }
 
     public async Task<bool> CheckAvailabilityAsync(MachineId machineId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default)

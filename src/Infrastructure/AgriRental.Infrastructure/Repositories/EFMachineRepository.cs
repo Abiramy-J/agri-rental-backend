@@ -39,6 +39,12 @@ public class EFMachineRepository : IMachineRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<Machine>> GetAllForAdminAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Machines
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<Machine>> GetByOwnerIdAsync(UserId ownerId, CancellationToken cancellationToken = default)
     {
         return await _context.Machines

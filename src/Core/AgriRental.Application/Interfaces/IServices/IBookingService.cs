@@ -18,6 +18,6 @@ public interface IBookingService
     Task<BookingDto> CancelAsync(BookingId id, string reason, bool isWeatherCancellation = false, CancellationToken cancellationToken = default);
     Task<BookingDto> CompleteAsync(BookingId id, CancellationToken cancellationToken = default);
     Task<BookingDto> StartAsync(BookingId id, CancellationToken cancellationToken = default);
-    Task<decimal> CalculatePriceAsync(BookingPriceCalculationDto dto, CancellationToken cancellationToken = default);
+    Task<BookingPriceResultDto> CalculatePriceAsync(BookingPriceCalculationDto dto, CancellationToken cancellationToken = default);
     Task<bool> CheckAvailabilityAsync(MachineId machineId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default);
 }

@@ -27,6 +27,13 @@ public class MachineController : ControllerBase
         return Ok(machines);
     }
 
+    [HttpGet("all")]
+    public async Task<ActionResult<IEnumerable<MachineDto>>> GetAllForAdmin(CancellationToken cancellationToken)
+    {
+        var machines = await _machineService.GetAllForAdminAsync(cancellationToken);
+        return Ok(machines);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<MachineDto>> GetById(Guid id, CancellationToken cancellationToken)
     {

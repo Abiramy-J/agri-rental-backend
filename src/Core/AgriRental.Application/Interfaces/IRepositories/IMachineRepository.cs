@@ -9,6 +9,7 @@ public interface IMachineRepository
     Task<Machine?> GetByIdAsync(MachineId id, CancellationToken cancellationToken = default);
     Task<Machine?> GetByIdWithDetailsAsync(MachineId id, CancellationToken cancellationToken = default);
     Task<IEnumerable<Machine>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<Machine>> GetAllForAdminAsync(CancellationToken cancellationToken = default);
     Task<IEnumerable<Machine>> GetByOwnerIdAsync(UserId ownerId, CancellationToken cancellationToken = default);
     Task<IEnumerable<Machine>> GetByTypeAsync(MachineType type, CancellationToken cancellationToken = default);
     Task<IEnumerable<Machine>> GetByLocationAsync(string district, string? city = null, CancellationToken cancellationToken = default);

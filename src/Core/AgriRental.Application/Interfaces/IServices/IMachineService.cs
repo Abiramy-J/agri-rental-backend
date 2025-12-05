@@ -10,6 +10,7 @@ public interface IMachineService
     Task<MachineDto?> GetByIdAsync(MachineId id, CancellationToken cancellationToken = default);
     Task<MachineDetailDto?> GetDetailByIdAsync(MachineId id, CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<MachineDto>> GetAllForAdminAsync(CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> GetByOwnerAsync(UserId ownerId, CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> SearchAsync(MachineSearchRequest request, CancellationToken cancellationToken = default);
     Task<IEnumerable<MachineDto>> GetAvailableAsync(DateTime startDate, DateTime endDate, string? district = null, MachineType? type = null, CancellationToken cancellationToken = default);

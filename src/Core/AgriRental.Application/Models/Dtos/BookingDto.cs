@@ -92,3 +92,13 @@ public record BookingPriceCalculationDto(
     int? EstimatedHours,
     decimal? LandAreaInAcres
 );
+
+public record BookingPriceResultDto(
+    decimal MachineCharge,
+    decimal WorkerCharge,
+    decimal TransportCharge,
+    decimal SubTotal,
+    decimal CommissionAmount,
+    decimal CommissionPercentage,
+    decimal TotalAmount
+);

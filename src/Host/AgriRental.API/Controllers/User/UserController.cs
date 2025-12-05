@@ -33,6 +33,35 @@ public class UserController : ControllerBase
         return Ok(user);
     }
 
+    [HttpPost("login")]
+    public async Task<ActionResult<LoginResponseDto>> Login([FromBody] LoginRequestDto dto, CancellationToken cancellationToken)
+    {
+        var user = await _userService.GetByEmailAsync(dto.Email, cancellationToken);
+
+        if (user == null)
+        {
+            return Unauthorized(new { message = "Invalid email or password" });
+        }
+
+        var isValid = await _userService.ValidateCredentialsAsync(dto.Email, dto.Password, cancellationToken);
+
+        if (!isValid)
+        {
+            return Unauthorized(new { message = "Invalid email or password" });
+        }
+
+        if (!user.IsActive)
+        {
+            return Unauthorized(new { message = "Account is inactive. Please contact support." });
+        }
+
+        // TODO: Replace with proper JWT token generation
+        var token = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{user.Id.Value}:{user.Email}:{DateTime.UtcNow.AddDays(1).Ticks}"));
+
+        var response = new LoginResponseDto(user, token);
+        return Ok(response);
+    }
+
     [HttpGet("type/{userType}")]
     public async Task<ActionResult<IEnumerable<UserDto>>> GetByType(UserType userType, CancellationToken cancellationToken)
     {

@@ -76,12 +76,12 @@ public class BookingController : ControllerBase
     }
 
     [HttpPost("calculate-price")]
-    public async Task<ActionResult<decimal>> CalculatePrice([FromBody] BookingPriceCalculationDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<BookingPriceResultDto>> CalculatePrice([FromBody] BookingPriceCalculationDto dto, CancellationToken cancellationToken)
     {
         try
         {
-            var price = await _bookingService.CalculatePriceAsync(dto, cancellationToken);
-            return Ok(price);
+            var priceResult = await _bookingService.CalculatePriceAsync(dto, cancellationToken);
+            return Ok(priceResult);
         }
         catch (InvalidOperationException ex)
         {
